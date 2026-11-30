@@ -1,5 +1,9 @@
 # 🎬 yt-clipper
 
+[![PyPI version](https://img.shields.io/pypi/v/yt-clipper.svg)](https://pypi.org/project/yt-clipper/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+
 > **100% Free, Local AI YouTube Video Highlight Finder & Clipper**  
 > *Zero subscriptions • Zero paid API keys • Auto-managed local models via Ollama & FFmpeg*
 
@@ -19,16 +23,21 @@ An open-source Python tool that ingests YouTube videos/podcasts/streams, identif
 
 ## 📦 Installation
 
-### From Source (Local Development)
+### Recommended: Install via pip
 ```bash
-git clone https://github.com/your-username/yt-clipper.git
-cd yt-clipper
-pip install -e .
+pip install yt-clipper
 ```
 
-### From Wheel / Tarball
+### From GitHub
 ```bash
-pip install dist/yt_clipper-0.1.0-py3-none-any.whl
+pip install git+https://github.com/Asterioxer/yt-clipper.git
+```
+
+### From Source (Local Development)
+```bash
+git clone https://github.com/Asterioxer/yt-clipper.git
+cd yt-clipper
+pip install -e .
 ```
 
 ### Prerequisites
@@ -73,6 +82,7 @@ clipper --url "https://youtu.be/..." --model "qwen3.5:4b"
 | `--output-dir` | `-o` | `clips` | Directory to save clips and summaries |
 | `--quality` | `-q` | `1080` | Max video height for downloaded video (e.g. 720, 1080) |
 | `--chunk-size` | | `240` | Transcript context window size in seconds |
+| `--max-chunks` | | None | Limit number of transcript chunks to analyze (useful for long videos) |
 
 ---
 
