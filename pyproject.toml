@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yt-clipper"
-version = "0.1.1"
+version = "0.2.0"
 authors = [
   { name="Soham" },
 ]
-description = "100% Free, Local AI YouTube Video Highlight Finder & Clipper powered by Ollama and FFmpeg"
+description = "100% Free, Local AI YouTube Video Highlight Finder, Shorts/TikTok Maker & Clipper powered by Ollama and FFmpeg"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
-keywords = ["youtube", "clipper", "highlights", "ollama", "llm", "ffmpeg", "video-editing", "ai"]
+keywords = ["youtube", "clipper", "highlights", "shorts", "reels", "tiktok", "ollama", "llm", "ffmpeg", "subtitles", "ai"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

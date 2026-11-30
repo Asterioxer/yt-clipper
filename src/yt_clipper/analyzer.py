@@ -2,6 +2,7 @@
 Highlight Analyzer Module:
 - Chunks transcripts into coherent time windows
 - Prompts local Ollama LLMs with viral / highlight criteria
+- Evaluates hooks, punchlines, virality scores, and categories (Humor, Reaction, Story, etc.)
 - Parses and validates JSON timestamps, viral scores, and summaries
 - Deduplicates and ranks highlight segments
 """
@@ -109,16 +110,16 @@ def analyze_chunk_with_llm(
     base_url: str = DEFAULT_OLLAMA_URL
 ) -> List[Dict[str, Any]]:
     """
-    Prompt Ollama model to evaluate a transcript chunk and extract top highlights.
+    Prompt Ollama model to evaluate a transcript chunk and extract top highlights with categories.
     """
-    prompt = f"""You are a professional video editor and viral clip curator.
-Your task is to analyze the following timestamped transcript and identify the most engaging, viral, or insightful moments (podcasts, gaming, debates, storytelling).
+    prompt = f"""You are an elite short-form video editor and viral content curator (TikTok, YouTube Shorts, Reels).
+Your task is to analyze this timestamped transcript and extract the most engaging, viral, high-retention moments.
 
-Criteria for a "Good Moment":
-1. STRONG HOOK: Begins with an intriguing question, bold claim, intense moment, or sudden event. Include the setup so the audience knows what is being discussed.
-2. STANDALONE & COMPLETE: Makes complete sense on its own. Contains the beginning, middle, and end of the thought/story.
-3. CLEAR CONCLUSION: Ends naturally after the punchline, insight, or reaction (not cut mid-sentence).
-4. DURATION: Typically 20 to 120 seconds. Do NOT output tiny 5-second fragments without context.
+Evaluation Criteria:
+1. STRONG HOOK: Begins with an intriguing question, bold claim, funny reaction, debate, or sudden action.
+2. HIGH RETENTION & COMPLETE: Has a clear setup, climax, and satisfying conclusion (does not cut off mid-sentence).
+3. DURATION: Typically 15 to 90 seconds.
+4. CATEGORY: Classify each highlight as one of: [Humor, Reaction, Hook, Story, Insight, Action].
 
 Transcript segment:
 ---
@@ -131,7 +132,8 @@ Each candidate must have:
 - "start_time": Precise start timestamp from the transcript (format HH:MM:SS)
 - "end_time": Precise end timestamp from the transcript (format HH:MM:SS)
 - "score": Rating from 1 to 10 (10 = incredible viral moment, 7 = solid engaging clip, <6 = skip)
-- "reason": Why this moment is good (1 sentence)
+- "category": One of [Humor, Reaction, Hook, Story, Insight, Action]
+- "reason": Why this moment is engaging (1 sentence)
 - "hook": The opening sentence or hook of the clip
 
 Respond ONLY with the JSON array:
@@ -141,6 +143,7 @@ Respond ONLY with the JSON array:
     "start_time": "HH:MM:SS",
     "end_time": "HH:MM:SS",
     "score": 9,
+    "category": "Humor",
     "reason": "...",
     "hook": "..."
   }}
@@ -153,7 +156,7 @@ Respond ONLY with the JSON array:
         "stream": False,
         "options": {
             "temperature": 0.2,
-            "num_predict": 700,
+            "num_predict": 750,
         }
     }
 
@@ -184,6 +187,7 @@ def deduplicate_and_rank_highlights(
             end_str = h.get("end_time") or h.get("end")
             score = int(h.get("score", 7))
             title = h.get("title", "Untitled Highlight").strip()
+            category = h.get("category", "Moment").capitalize()
             reason = h.get("reason", "").strip()
             hook = h.get("hook", "").strip()
 
@@ -201,6 +205,7 @@ def deduplicate_and_rank_highlights(
 
             valid.append({
                 "title": title,
+                "category": category,
                 "start_time": format_timestamp(start_sec),
                 "end_time": format_timestamp(end_sec),
                 "start_sec": round(start_sec, 2),
